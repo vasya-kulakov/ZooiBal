@@ -2,13 +2,12 @@ from typing import Optional
 import datetime
 import decimal
 import enum
-
-from sqlalchemy import BigInteger, Boolean, CheckConstraint, Column, Date, DateTime, Enum, ForeignKeyConstraint, Identity, Index, Integer, Numeric, PrimaryKeyConstraint, String, Table, Text, UniqueConstraint, VARCHAR, text
+from sqlalchemy import MetaData, BigInteger, Boolean, CheckConstraint, Column, Date, DateTime, Enum, ForeignKeyConstraint, Identity, Index, Integer, Numeric, PrimaryKeyConstraint, String, Table, Text, UniqueConstraint, VARCHAR, text
 from sqlalchemy.dialects.postgresql import DOMAIN
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
 class Base(DeclarativeBase):
-    pass
+    metadata = MetaData()
 
 
 class CatalogItemType(str, enum.Enum):
@@ -229,7 +228,7 @@ t_v_department_visits = Table(
     'v_department_visits', Base.metadata,
     Column('department_visit_id', Integer),
     Column('session_id', Integer),
-    Column('party_id', DOMAIN('party_id_domain', VARCHAR(collation='default'), 'default', constraint_name='party_id_domain_check', not_null=False, check=text("VALUE::text ~ '^(ЛП|ГП)-[0-9]{8}$'::text"), create_type=False, schema=None, metadata=MetaData())),
+    Column('party_id', DOMAIN('party_id_domain', VARCHAR(collation='default'), constraint_name='party_id_domain_check', not_null=False, check=text("VALUE::text ~ '^(ЛП|ГП)-[0-9]{8}$'::text"), create_type=False, schema=None, metadata=MetaData())),
     Column('party_type', Text),
     Column('visitor_name', String(100)),
     Column('group_name', String(150)),
@@ -300,9 +299,9 @@ t_v_service_receipt_details = Table(
 
 t_v_visit_group_members = Table(
     'v_visit_group_members', Base.metadata,
-    Column('group_party_id', DOMAIN('party_id_domain', VARCHAR(collation='default'), 'default', constraint_name='party_id_domain_check', not_null=False, check=text("VALUE::text ~ '^(ЛП|ГП)-[0-9]{8}$'::text"), create_type=False, schema=None, metadata=MetaData())),
+    Column('group_party_id', DOMAIN('party_id_domain', VARCHAR(collation='default'), constraint_name='party_id_domain_check', not_null=False, check=text("VALUE::text ~ '^(ЛП|ГП)-[0-9]{8}$'::text"), create_type=False, schema=None, metadata=MetaData())),
     Column('group_name', String(150)),
-    Column('visitor_party_id', DOMAIN('party_id_domain', VARCHAR(collation='default'), 'default', constraint_name='party_id_domain_check', not_null=False, check=text("VALUE::text ~ '^(ЛП|ГП)-[0-9]{8}$'::text"), create_type=False, schema=None, metadata=MetaData())),
+    Column('visitor_party_id', DOMAIN('party_id_domain', VARCHAR(collation='default'), constraint_name='party_id_domain_check', not_null=False, check=text("VALUE::text ~ '^(ЛП|ГП)-[0-9]{8}$'::text"), create_type=False, schema=None, metadata=MetaData())),
     Column('visitor_name', String(100)),
     Column('birth_date', Date)
 )
@@ -311,7 +310,7 @@ t_v_visit_group_members = Table(
 t_v_visit_sessions = Table(
     'v_visit_sessions', Base.metadata,
     Column('session_id', Integer),
-    Column('party_id', DOMAIN('party_id_domain', VARCHAR(collation='default'), 'default', constraint_name='party_id_domain_check', not_null=False, check=text("VALUE::text ~ '^(ЛП|ГП)-[0-9]{8}$'::text"), create_type=False, schema=None, metadata=MetaData())),
+    Column('party_id', DOMAIN('party_id_domain', VARCHAR(collation='default'), constraint_name='party_id_domain_check', not_null=False, check=text("VALUE::text ~ '^(ЛП|ГП)-[0-9]{8}$'::text"), create_type=False, schema=None, metadata=MetaData())),
     Column('party_type', Text),
     Column('visitor_name', String(100)),
     Column('group_name', String(150)),
@@ -325,7 +324,7 @@ t_v_zoo_receipt_details = Table(
     'v_zoo_receipt_details', Base.metadata,
     Column('zoo_receipt_id', Integer),
     Column('session_id', Integer),
-    Column('party_id', DOMAIN('party_id_domain', VARCHAR(collation='default'), 'default', constraint_name='party_id_domain_check', not_null=False, check=text("VALUE::text ~ '^(ЛП|ГП)-[0-9]{8}$'::text"), create_type=False, schema=None, metadata=MetaData())),
+    Column('party_id', DOMAIN('party_id_domain', VARCHAR(collation='default'), constraint_name='party_id_domain_check', not_null=False, check=text("VALUE::text ~ '^(ЛП|ГП)-[0-9]{8}$'::text"), create_type=False, schema=None, metadata=MetaData())),
     Column('party_type', Text),
     Column('visitor_name', String(100)),
     Column('group_name', String(150)),
@@ -352,7 +351,7 @@ class VisitGroup(Base):
         PrimaryKeyConstraint('party_id', name='visit_group_pkey'),
     )
 
-    party_id: Mapped[str] = mapped_column(DOMAIN('party_id_domain', VARCHAR(collation='default'), 'default', constraint_name='party_id_domain_check', not_null=False, check=text("VALUE::text ~ '^(ЛП|ГП)-[0-9]{8}$'::text"), create_type=False, schema=None, metadata=MetaData()), primary_key=True)
+    party_id: Mapped[str] = mapped_column(DOMAIN('party_id_domain', VARCHAR(collation='default'), constraint_name='party_id_domain_check', not_null=False, check=text("VALUE::text ~ '^(ЛП|ГП)-[0-9]{8}$'::text"), create_type=False, schema=None, metadata=MetaData()), primary_key=True)
     group_name: Mapped[Optional[str]] = mapped_column(String(150))
 
     visitor_party: Mapped[list['Visitor']] = relationship('Visitor', secondary='group_member', back_populates='group_party')
@@ -367,7 +366,7 @@ class VisitSession(Base):
     )
 
     session_id: Mapped[int] = mapped_column(Integer, Identity(start=1, increment=1, minvalue=1, maxvalue=2147483647, cycle=False, cache=1), primary_key=True, autoincrement=True)
-    party_id: Mapped[str] = mapped_column(DOMAIN('party_id_domain', VARCHAR(collation='default'), 'default', constraint_name='party_id_domain_check', not_null=False, check=text("VALUE::text ~ '^(ЛП|ГП)-[0-9]{8}$'::text"), create_type=False, schema=None, metadata=MetaData()), nullable=False)
+    party_id: Mapped[str] = mapped_column(DOMAIN('party_id_domain', VARCHAR(collation='default'), constraint_name='party_id_domain_check', not_null=False, check=text("VALUE::text ~ '^(ЛП|ГП)-[0-9]{8}$'::text"), create_type=False, schema=None, metadata=MetaData()), nullable=False)
     started_at: Mapped[datetime.datetime] = mapped_column(DateTime, nullable=False, server_default=text('CURRENT_TIMESTAMP'))
     ended_at: Mapped[Optional[datetime.datetime]] = mapped_column(DateTime)
     duration_minutes: Mapped[Optional[int]] = mapped_column(Integer)
@@ -385,7 +384,7 @@ class Visitor(Base):
         {'comment': 'Таблица посетителей'}
     )
 
-    party_id: Mapped[str] = mapped_column(DOMAIN('party_id_domain', VARCHAR(collation='default'), 'default', constraint_name='party_id_domain_check', not_null=False, check=text("VALUE::text ~ '^(ЛП|ГП)-[0-9]{8}$'::text"), create_type=False, schema=None, metadata=MetaData()), primary_key=True)
+    party_id: Mapped[str] = mapped_column(DOMAIN('party_id_domain', VARCHAR(collation='default'), constraint_name='party_id_domain_check', not_null=False, check=text("VALUE::text ~ '^(ЛП|ГП)-[0-9]{8}$'::text"), create_type=False, schema=None, metadata=MetaData()), primary_key=True)
     name: Mapped[str] = mapped_column(String(100), nullable=False)
     birth_date: Mapped[datetime.date] = mapped_column(Date, nullable=False)
     phone: Mapped[str] = mapped_column(String(50), nullable=False)
