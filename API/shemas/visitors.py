@@ -1,6 +1,5 @@
-
 from datetime import date
-from pydantic import BaseModel, Field, AfterValidator
+from pydantic import BaseModel, Field
 from typing import Annotated
 
 class VisitorCreate(BaseModel):
