@@ -17,7 +17,8 @@ async def all_visits(session: AsyncSession = Depends(get_session)):
 
     return ans.mappings().all()
 
-@router.get('/visits/{party_id}', status_code=200, response_model=VisitSessionResponse, dependencies=[Depends(vces)])
+@router.get('/visits/{party_id}', status_code=200, response_model=VisitSessionResponse, 
+            dependencies=[Depends(vces)])
 async def visit_by_party_id(party_id, session: AsyncSession = Depends(get_session)):
     ans = await session.execute(text('''
     SELECT * FROM visit_session WHERE party_id = :pid

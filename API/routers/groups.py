@@ -9,50 +9,6 @@ from .depends import validation_check_not_start_group, validation_check_exist_pa
 router = APIRouter()
 
 
-async def validation_check_not_start_group(
-    party_id: str,
-    session: AsyncSession = Depends(get_session),
-):
-    query = text('SELECT 1 FROM visit_session WHERE party_id = :party_id')
-    res = await session.execute(query, {'party_id': party_id})
-    if res.first() is not None:
-        raise HTTPException(
-            status_code=409,
-            detail='Нельзя изменять группу с существующим сеансом',
-        )
-
-
-async def validation_check_exist_party_id(
-    member: GroupMemberCreate,
-    session: AsyncSession = Depends(get_session),
-):
-    query = text('SELECT 1 FROM visitor WHERE party_id = :visitor_party_id')
-    res = await session.execute(query, member.model_dump())
-    if res.first() is None:
-        raise HTTPException(
-            status_code=404,
-            detail='Посетителя не существует',
-        )
-
-
-async def validation_check_exist_member_in_group(
-    member: GroupMemberCreate,
-    session: AsyncSession = Depends(get_session),
-):
-    # Проверьте имя столбца: group_party_id или group_party
-    query = text('''
-        SELECT group_party_id
-        FROM group_member
-        WHERE visitor_party_id = :visitor_party_id
-    ''')
-    res = await session.execute(query, member.model_dump())
-    if res.first() is not None:
-        raise HTTPException(
-            status_code=409,
-            detail='Посетитель существует уже в другой группе',
-        )
-
-
 @router.get('/groups', response_model=List[VisitGroupResponse], status_code=200)
 async def get_group(session: AsyncSession = Depends(get_session)):
     ans = await session.execute(text(
