@@ -129,7 +129,7 @@ async def get_members_group(party_id: str, session: AsyncSession = Depends(get_s
         ''')
 
     group_member = await session.execute(query, {'party_id': party_id})
-    if group_member.scalar() is None:
+    if group_member.mappings().all() is None:
         raise HTTPException(status_code=404, detail=f'Группы с {party_id} не существует')
 
     return group_member.mappings().all()
@@ -192,13 +192,17 @@ async def add_member_group(
     
     )
 async def delete_member_in_group(
-    party_id: str, member: GroupMemberCreateCheckDelete, session:AsyncSession = Depends(get_session)) -> None:
+    party_id: str, visitor_party_id: str, session:AsyncSession = Depends(get_session)) -> None:
     query = text(
         '''
         DELETE FROM group_member WHERE group_party_id = :party_id AND visitor_party_id = :visitor_party_id;
         '''
         )
-    params = {'party_id': party_id, 'visitor_party_id': member.visitor_party_id}
+    params = {
+    'party_id': party_id,
+    'visitor_party_id': visitor_party_id
+}
+
     try:
         q = await session.execute(query, params)
         await session.commit()

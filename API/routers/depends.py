@@ -11,21 +11,23 @@ from sqlalchemy.exc import IntegrityError
 
 async def exist_group(party_id: str, session: AsyncSession = Depends(get_session)):
     '''Cуществует ли группа или нет'''
-    query = text('SELECT EXISTS (SELECT 1 FROM group_member WHERE group_party_id = :party_id)')
+    query = text('SELECT EXISTS (SELECT 1 FROM visit_group WHERE party_id = :party_id)')
 
     res = await session.execute(query, {'party_id': party_id})
     e_group = bool(res.scalar())
     if not e_group:
-        raise HTTPException(status_code=404, detail='party_id не существует')
+        raise HTTPException(status_code=404, detail=f'party_id {party_id} не существует')
 
-async def block_group_to_change(party_id: str, session: AsyncSession = Depends(get_session)) -> None:
+async def block_group_to_change(
+    party_id: str, 
+    session: AsyncSession = Depends(get_session)
+) -> None:
     lock_query = text('''
         SELECT 1
-        FROM group_member gm
-        WHERE gm.group_party_id = :party_id
-        FOR UPDATE OF gm
+        FROM visit_group vg
+        WHERE vg.party_id = :party_id
+        FOR UPDATE OF vg
     ''')
-
     await session.execute(lock_query, {'party_id': party_id})
 
 async def validation_check_exist_session(
