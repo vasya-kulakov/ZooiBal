@@ -6,6 +6,8 @@ from typing import List
 from API.schemas.visits import VisitSessionCreate, VisitSessionResponse, VisitSessionGet
 from Database.db_conn import get_session
 from .depends import validation_check_exist as vce, validation_check_exist_session as vces
+
+
 router = APIRouter()
 
 
@@ -55,7 +57,7 @@ async def visit_create_id(party_id, session: AsyncSession = Depends(get_session)
              dependencies=[Depends(vces)])
 async def active_session_id(
     party_id: str, session: AsyncSession = Depends(get_session)
-) -> int:
+):
     """Нахождение ID активной сессии посетителя или группы"""
     query = text("""
         SELECT *
@@ -80,7 +82,7 @@ async def close_session(party_id: str, session: AsyncSession = Depends(get_sessi
         '''
         UPDATE visit_session
         SET ended_at = CURRENT_TIMESTAMP
-        WHERE party_id = :pid
+        WHERE party_id = :pid AND ended_at IS NULL
         RETURNING *;
         ''')
 
