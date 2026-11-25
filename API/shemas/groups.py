@@ -22,8 +22,8 @@ class VisitGroupResponse(BaseModel):
     group_name: str | None
 
 
-class GroupMemberCreate(BaseModel):
-    """Добавление посетителя в группу."""
+class GroupMemberCreateCheckDelete(BaseModel):
+    """Добавление посетителя в группу. Или его удаление, или проверка существования"""
 
     visitor_party_id: str = Field(min_length=11, max_length=11, pattern=r'ЛП-\d\d\d\d\d\d\d\d')
 

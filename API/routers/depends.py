@@ -12,6 +12,7 @@ from sqlalchemy.exc import IntegrityError
 
 async def validation_check_exist_session(
     party_id, session: AsyncSession = Depends(get_session)):
+    '''Проверка существования сессии'''
     query = text('SELECT 1 FROM visit_session WHERE party_id = :pid')
     ans = await session.execute(query, {'pid': party_id})
     if ans.first() is None:
@@ -21,6 +22,7 @@ async def validation_check_not_start_group(
     party_id: str,
     session: AsyncSession = Depends(get_session),
 ):
+    '''Существование сеанса'''
     query = text('SELECT 1 FROM visit_session WHERE party_id = :party_id')
     res = await session.execute(query, {'party_id': party_id})
     if res.first() is not None:
@@ -30,6 +32,7 @@ async def validation_check_not_start_group(
         )
 
 async def validation_check_exist(party_id, session: AsyncSession = Depends(get_session)):
+    '''Существует ли данный party_id'''
     query = text('''
     SELECT EXISTS(SELECT 1 FROM visitor WHERE party_id = :pid) 
     OR EXISTS(SELECT 1 FROM visit_group WHERE party_id = :pid)
@@ -41,9 +44,10 @@ async def validation_check_exist(party_id, session: AsyncSession = Depends(get_s
 
 
 async def validation_check_exist_party_id(
-    member: GroupMemberCreate,
+    member: GroupMemberCreateCheckDelete,
     session: AsyncSession = Depends(get_session),
 ):
+    '''Проверяет, существует ли посетитель с указанным party_id'''
     query = text('SELECT 1 FROM visitor WHERE party_id = :visitor_party_id')
     res = await session.execute(query, member.model_dump())
     if res.first() is None:
@@ -54,9 +58,10 @@ async def validation_check_exist_party_id(
 
 
 async def validation_check_exist_member_in_group(
-    member: GroupMemberCreate,
+    member: GroupMemberCreateCheckDelete,
     session: AsyncSession = Depends(get_session),
 ):
+    '''Проверка существования участника в группе, которого хотят добавить в другую'''
     query = text('''
         SELECT group_party_id
         FROM group_member
@@ -68,3 +73,17 @@ async def validation_check_exist_member_in_group(
             status_code=409,
             detail='Посетитель существует уже в другой группе',
         )
+
+
+async def to_delete_member_in_group(party_id: str, member: GroupMemberCreateCheckDelete, session: AsyncSession = Depends(get_session)):
+    '''Проверка существования посетителя в группе перед удалением'''
+    query = text('''
+        SELECT group_party_id
+        FROM group_member
+        WHERE visitor_party_id = :vpid AND group_party_id = :gpid
+    ''')
+
+    res = await session.execute(query, {'vpid': member.visitor_party_id, 'gpid': party_id})
+
+    if res.scalar_one_or_none() is None:
+        raise HTTPException(status_code=404, detail='Посетителя нет в этой группе')

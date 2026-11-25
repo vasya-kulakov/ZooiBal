@@ -5,7 +5,10 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from Database.db_conn import get_session
 from API.shemas.groups import *
 from sqlalchemy.exc import IntegrityError
-from .depends import validation_check_not_start_group, validation_check_exist_party_id, validation_check_exist_member_in_group
+from .depends import (validation_check_not_start_group, 
+                      validation_check_exist_party_id, 
+                      validation_check_exist_member_in_group,
+                      to_delete_member_in_group)
 router = APIRouter()
 
 
@@ -141,7 +144,7 @@ async def get_members_group(party_id: str, session: AsyncSession = Depends(get_s
 )
 async def add_member_group(
     party_id: str, 
-    member: GroupMemberCreate,
+    member: GroupMemberCreateCheckDelete,
     session: AsyncSession = Depends(get_session),
 ):
     lock_query = text('''
@@ -182,21 +185,23 @@ async def add_member_group(
 
 
 @router.delete(
-    '/groups/{party_id}/{visitor_party_id}',
+    '/groups/{party_id}/members/{visitor_party_id}',
     status_code=204,
     dependencies=[
     Depends(validation_check_exist_party_id),
-    Depends(validation_check_not_start_group)
+    Depends(validation_check_not_start_group),
+    Depends(to_delete_member_in_group)
     ]
     
     )
-async def delete_member_in_group(party_id: str, member: GroupMemberCreate, session:AsyncSession = Depends(get_session)):
+async def delete_member_in_group(
+    party_id: str, member: GroupMemberCreateCheckDelete, session:AsyncSession = Depends(get_session)):
     query = text(
         '''
         DELETE FROM group_member WHERE group_party_id = :party_id AND visitor_party_id = :visitor_party_id;
         '''
         )
-    params = {'party_id': party_id} | member.model_dump()
+    params = {'party_id': party_id, 'visitor_party_id': member.visitor_party_id}
     try:
         q = await session.execute(query, params)
         await session.commit()
