@@ -24,5 +24,5 @@ class Settings(BaseSettings):
 
 
 '''If all is ok - we watch a this'''
-s = Settings()
-print(s.database_url)
+'''s = Settings()
+print(s.database_url)'''

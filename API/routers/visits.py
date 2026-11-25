@@ -3,7 +3,7 @@ from sqlalchemy import text
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 from typing import List
-from API.shemas.visits import VisitSessionCreate, VisitSessionResponse, VisitSessionGet
+from API.schemas.visits import VisitSessionCreate, VisitSessionResponse, VisitSessionGet
 from Database.db_conn import get_session
 from .depends import validation_check_exist as vce, validation_check_exist_session as vces
 router = APIRouter()

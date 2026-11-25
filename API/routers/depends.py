@@ -4,7 +4,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 from Database.db_conn import get_session
-from API.shemas.groups import *
+from API.schemas.groups import *
 from sqlalchemy.exc import IntegrityError
 
 

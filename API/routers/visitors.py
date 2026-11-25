@@ -4,7 +4,7 @@ from sqlalchemy import text
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 from Database.db_conn import get_session
-from API.shemas.visitors import *
+from API.schemas.visitors import *
 
 router = APIRouter()
 
