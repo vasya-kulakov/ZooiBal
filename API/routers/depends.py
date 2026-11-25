@@ -9,6 +9,24 @@ from sqlalchemy.exc import IntegrityError
 
 
 
+async def exist_group(party_id: str, session: AsyncSession = Depends(get_session)):
+    '''Cуществует ли группа или нет'''
+    query = text('SELECT EXISTS (SELECT 1 FROM group_member WHERE group_party_id = :party_id)')
+
+    res = await session.execute(query, {'party_id': party_id})
+    e_group = bool(res.scalar())
+    if not e_group:
+        raise HTTPException(status_code=404, detail='party_id не существует')
+
+async def block_group_to_change(party_id: str, session: AsyncSession = Depends(get_session)) -> None:
+    lock_query = text('''
+        SELECT 1
+        FROM group_member gm
+        WHERE gm.group_party_id = :party_id
+        FOR UPDATE OF gm
+    ''')
+
+    await session.execute(lock_query, {'party_id': party_id})
 
 async def validation_check_exist_session(
     party_id, session: AsyncSession = Depends(get_session)):
@@ -39,7 +57,7 @@ async def validation_check_exist(party_id, session: AsyncSession = Depends(get_s
     ''')
 
     res = await session.execute(query, {'pid': party_id})
-    if res.scalar_one_or_none() is None:
+    if not res.scalar():
         raise HTTPException(status_code=404, detail='Данной сессии не существует')
 
 
@@ -63,15 +81,17 @@ async def validation_check_exist_member_in_group(
 ):
     '''Проверка существования участника в группе, которого хотят добавить в другую'''
     query = text('''
-        SELECT group_party_id
-        FROM group_member
-        WHERE visitor_party_id = :visitor_party_id
+        SELECT gm.group_party_id
+        FROM group_member gm
+        WHERE gm.visitor_party_id = :visitor_party_id 
+        AND NOT EXISTS 
+        (SELECT 1 FROM visit_session vs WHERE vs.party_id = gm.group_party_id AND vs.ended_at IS NULL)
     ''')
     res = await session.execute(query, member.model_dump())
     if res.first() is not None:
         raise HTTPException(
             status_code=409,
-            detail='Посетитель существует уже в другой группе',
+            detail='Посетитель существует уже в другой группе, которая уже начала сессию, но не завершила ее',
         )
 
 

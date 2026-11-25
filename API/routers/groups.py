@@ -8,7 +8,9 @@ from sqlalchemy.exc import IntegrityError
 from .depends import (validation_check_not_start_group, 
                       validation_check_exist_party_id, 
                       validation_check_exist_member_in_group,
-                      to_delete_member_in_group)
+                      to_delete_member_in_group,
+                      block_group_to_change,
+                      exist_group)
 router = APIRouter()
 
 
@@ -55,8 +57,8 @@ async def create_group(group: VisitGroupCreate, session: AsyncSession = Depends(
         ans = await session.execute(query, group.model_dump())
         await session.commit()
     except IntegrityError:
-        await session.roolback()
-        raise HTTPException(status_code=422, detail=f'Группа с id {group.model_dump()['party_id']} уже существует')
+        await session.rollback()
+        raise HTTPException(status_code=409, detail=f'Группа с id {group.model_dump()['party_id']} уже существует')
 
     return ans.mappings().first()
 
@@ -115,7 +117,8 @@ async def change_group_name(party_id: str, name: VisitGroupUpdate, session: Asyn
     return updated_group
 
 
-@router.get('/groups/{party_id}/members', status_code=200, response_model=List[GroupMemberResponse])
+@router.get('/groups/{party_id}/members', status_code=200, response_model=List[GroupMemberResponse],
+            dependencies=[Depends(exist_group)])
 async def get_members_group(party_id: str, session: AsyncSession = Depends(get_session)):
     query = text(
         '''
@@ -126,7 +129,7 @@ async def get_members_group(party_id: str, session: AsyncSession = Depends(get_s
         ''')
 
     group_member = await session.execute(query, {'party_id': party_id})
-    if group_member is None:
+    if group_member.scalar() is None:
         raise HTTPException(status_code=404, detail=f'Группы с {party_id} не существует')
 
     return group_member.mappings().all()
@@ -137,9 +140,10 @@ async def get_members_group(party_id: str, session: AsyncSession = Depends(get_s
     status_code=201,
     response_model=List[GroupMemberResponse],
     dependencies=[
+        Depends(block_group_to_change),
         Depends(validation_check_not_start_group),
         Depends(validation_check_exist_party_id),
-        Depends(validation_check_exist_member_in_group),
+        Depends(validation_check_exist_member_in_group)
     ],
 )
 async def add_member_group(
@@ -147,12 +151,6 @@ async def add_member_group(
     member: GroupMemberCreateCheckDelete,
     session: AsyncSession = Depends(get_session),
 ):
-    lock_query = text('''
-        SELECT 1
-        FROM group_member
-        WHERE group_party_id = :party_id
-        FOR UPDATE
-    ''')
 
     insert_query = text('''
         INSERT INTO group_member (group_party_id, visitor_party_id)
@@ -169,7 +167,6 @@ async def add_member_group(
     params = {'party_id': party_id} | member.model_dump()
 
     try:
-        await session.execute(lock_query, {'party_id': party_id})
         await session.execute(insert_query, params)
         await session.commit()
     except IntegrityError:
@@ -195,7 +192,7 @@ async def add_member_group(
     
     )
 async def delete_member_in_group(
-    party_id: str, member: GroupMemberCreateCheckDelete, session:AsyncSession = Depends(get_session)):
+    party_id: str, member: GroupMemberCreateCheckDelete, session:AsyncSession = Depends(get_session)) -> None:
     query = text(
         '''
         DELETE FROM group_member WHERE group_party_id = :party_id AND visitor_party_id = :visitor_party_id;
@@ -209,5 +206,4 @@ async def delete_member_in_group(
         await session.rollback()
         raise HTTPException(status_code=500, detail=f'Get error like {str(e)}')
 
-
-    return {'msg': 'Delete was Sucessfull'}
+    return 
