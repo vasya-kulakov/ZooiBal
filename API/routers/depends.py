@@ -9,27 +9,8 @@ from sqlalchemy.exc import IntegrityError
 
 
 
-async def exist_group(party_id: str, session: AsyncSession = Depends(get_session)):
-    '''Cуществует ли группа или нет'''
-    query = text('SELECT EXISTS (SELECT 1 FROM visit_group WHERE party_id = :party_id)')
 
-    res = await session.execute(query, {'party_id': party_id})
-    e_group = bool(res.scalar())
-    if not e_group:
-        raise HTTPException(status_code=404, detail=f'party_id {party_id} не существует')
-
-async def block_group_to_change(
-    party_id: str, 
-    session: AsyncSession = Depends(get_session)
-) -> None:
-    lock_query = text('''
-        SELECT 1
-        FROM visit_group vg
-        WHERE vg.party_id = :party_id
-        FOR UPDATE OF vg
-    ''')
-    await session.execute(lock_query, {'party_id': party_id})
-
+'''VISIT_SESSION'''
 async def validation_check_exist_session(
     party_id, session: AsyncSession = Depends(get_session)):
     '''Проверка существования сессии'''
@@ -37,6 +18,33 @@ async def validation_check_exist_session(
     ans = await session.execute(query, {'pid': party_id})
     if ans.first() is None:
         raise HTTPException(status_code=404, detail='party_id не зарегестрирован, как сессия')
+
+
+
+async def validation_check_exist(party_id, session: AsyncSession = Depends(get_session)):
+    '''Существует ли данный party_id'''
+    query = text('''
+    SELECT EXISTS(SELECT 1 FROM visitor WHERE party_id = :pid) 
+    OR EXISTS(SELECT 1 FROM visit_group WHERE party_id = :pid)
+    ''')
+
+    res = await session.execute(query, {'pid': party_id})
+    if not res.scalars():
+        raise HTTPException(status_code=404, detail='Данной сессии не существует')
+
+'''GROUPS AND VISITORS'''
+async def validation_check_exist_party_id(
+    member: GroupMemberCreateCheckDelete,
+    session: AsyncSession = Depends(get_session),
+):
+    '''Проверяет, существует ли посетитель с указанным party_id'''
+    query = text('SELECT 1 FROM visitor WHERE party_id = :visitor_party_id')
+    res = await session.execute(query, member.model_dump())
+    if res.first() is None:
+        raise HTTPException(
+            status_code=404,
+            detail='Посетителя не существует',
+        )
 
 async def validation_check_not_start_group(
     party_id: str,
@@ -51,31 +59,6 @@ async def validation_check_not_start_group(
             detail='Нельзя изменять группу с существующим сеансом',
         )
 
-async def validation_check_exist(party_id, session: AsyncSession = Depends(get_session)):
-    '''Существует ли данный party_id'''
-    query = text('''
-    SELECT EXISTS(SELECT 1 FROM visitor WHERE party_id = :pid) 
-    OR EXISTS(SELECT 1 FROM visit_group WHERE party_id = :pid)
-    ''')
-
-    res = await session.execute(query, {'pid': party_id})
-    if not res.scalar():
-        raise HTTPException(status_code=404, detail='Данной сессии не существует')
-
-
-async def validation_check_exist_party_id(
-    member: GroupMemberCreateCheckDelete,
-    session: AsyncSession = Depends(get_session),
-):
-    '''Проверяет, существует ли посетитель с указанным party_id'''
-    query = text('SELECT 1 FROM visitor WHERE party_id = :visitor_party_id')
-    res = await session.execute(query, member.model_dump())
-    if res.first() is None:
-        raise HTTPException(
-            status_code=404,
-            detail='Посетителя не существует',
-        )
-
 
 async def validation_check_exist_member_in_group(
     member: GroupMemberCreateCheckDelete,
@@ -86,7 +69,7 @@ async def validation_check_exist_member_in_group(
         SELECT gm.group_party_id
         FROM group_member gm
         WHERE gm.visitor_party_id = :visitor_party_id 
-        AND NOT EXISTS 
+        AND EXISTS 
         (SELECT 1 FROM visit_session vs WHERE vs.party_id = gm.group_party_id AND vs.ended_at IS NULL)
     ''')
     res = await session.execute(query, member.model_dump())
@@ -109,3 +92,25 @@ async def to_delete_member_in_group(party_id: str, member: GroupMemberCreateChec
 
     if res.scalar_one_or_none() is None:
         raise HTTPException(status_code=404, detail='Посетителя нет в этой группе')
+
+
+async def exist_group(party_id: str, session: AsyncSession = Depends(get_session)):
+    '''Cуществует ли группа или нет'''
+    query = text('SELECT EXISTS (SELECT 1 FROM visit_group WHERE party_id = :party_id)')
+
+    res = await session.execute(query, {'party_id': party_id})
+    e_group = bool(res.scalar())
+    if not e_group:
+        raise HTTPException(status_code=404, detail=f'party_id {party_id} не существует')
+
+async def block_group_to_change(
+    party_id: str, 
+    session: AsyncSession = Depends(get_session)
+) -> None:
+    lock_query = text('''
+        SELECT 1
+        FROM visit_group vg
+        WHERE vg.party_id = :party_id
+        FOR UPDATE OF vg
+    ''')
+    await session.execute(lock_query, {'party_id': party_id})

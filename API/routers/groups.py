@@ -122,17 +122,23 @@ async def change_group_name(party_id: str, name: VisitGroupUpdate, session: Asyn
 async def get_members_group(party_id: str, session: AsyncSession = Depends(get_session)):
     query = text(
         '''
-        SELECT gm.visitor_party_id, v.name as visitor_name
-        FROM group_member gm 
+        SELECT gm.visitor_party_id, v.name AS visitor_name
+        FROM group_member gm
         INNER JOIN visitor v ON gm.visitor_party_id = v.party_id
         WHERE gm.group_party_id = :party_id
-        ''')
+        '''
+    )
 
-    group_member = await session.execute(query, {'party_id': party_id})
-    if group_member.mappings().all() is None:
-        raise HTTPException(status_code=404, detail=f'Группы с {party_id} не существует')
+    result = await session.execute(query, {'party_id': party_id})
+    members = result.mappings().all()
 
-    return group_member.mappings().all()
+    if not members:
+        raise HTTPException(
+            status_code=404,
+            detail=f'Группа с ID {party_id} не найдена или в ней нет участников'
+        )
+
+    return members
 
 
 @router.post(
