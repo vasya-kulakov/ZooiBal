@@ -13,7 +13,7 @@ class EmployeeCreate(BaseModel):
     middle_name: str | None = Field(None, example="Michael")
     phone: str | None = Field(None, example="+15555555555")
     email: str | None = Field(None, example="example@example.com")
-    hire_date: str | None = Field(None, example="2023-01-01")
+    hire_date: datetime | None = Field(None, example="2023-01-01")
     salary: int = Field(..., example=50000)
 
 
@@ -23,6 +23,7 @@ class EmployeeUpdate(BaseModel):
     middle_name: str | None = Field(None, example="Michael")
     phone: str | None = Field(None, example="+15555555555")
     email: str | None = Field(None, example="example@example.com")
+    salary: int | None = Field(None, example=100)
 
 
 class EmployeeResponse(BaseModel):
@@ -32,9 +33,10 @@ class EmployeeResponse(BaseModel):
     middle_name: str | None = Field(None, example="Michael")
     phone: str | None = Field(None, example="+15555555555")
     email: str | None = Field(None, example="example@example.com")
-    hire_date: str | None = Field(None, example="2023-01-01")
+    hire_date: datetime | None = Field(None, example="2023-01-01")
     salary: int = Field(..., example=50000)
     is_active: bool = Field(..., example=True, description="Indicates if the employee is active")
+    specialization: SpecializationList = Field(..., example="programmer_employee", description="Specialization of the employee")
 
 
 class SpecializationList(Enum):

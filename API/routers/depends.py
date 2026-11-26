@@ -7,6 +7,32 @@ from Database.db_conn import get_session
 from API.schemas.groups import *
 from sqlalchemy.exc import IntegrityError
 
+'''EMPLOYEE'''
+
+async def check_now_specialization(employee_id: int, session: AsyncSession = Depends(get_session)):
+    query = text('''SELECT specialization FROM v_employee_specialization WHERE employee_id = :employee_id''')
+    ans = await session.execute(query, {'employee_id': employee_id})
+    return ans.scalar_one()
+
+
+async def check_enum_specialization(specialization):
+    table_name = (
+        specialization.value
+        if hasattr(specialization, "value")
+        else str(specialization)
+    )
+
+    allowed_tables = {"housekeeping_employee",
+    "accountant_employee",
+    "programmer_employee",
+    'keeper_employee',
+    "analyst_employee",
+    'veterinarian_employee',
+    "controller_employee",
+    "administration_employee"}
+
+    if table_name not in allowed_tables:
+        raise HTTPException(status_code=422, detail='Несоответствие enum типа specialization')
 
 
 

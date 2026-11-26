@@ -307,6 +307,21 @@ t_v_visit_group_members = Table(
 )
 
 
+t_employee_specialization = Table(
+    'v_employee_specialization', Base.metadata,
+    Column('employee_id', Integer),
+    Column('first_name', String(100)),
+    Column('last_name', String(100)),
+    Column('middle_name', String(100)),
+    Column('phone', String(30)),
+    Column('email', String(255)),
+    Column('hire_date', Date),
+    Column('salary', Numeric(12, 2)),
+    Column('is_active', Boolean),
+    Column('specialization', Text)
+)
+
+
 t_v_visit_sessions = Table(
     'v_visit_sessions', Base.metadata,
     Column('session_id', Integer),
