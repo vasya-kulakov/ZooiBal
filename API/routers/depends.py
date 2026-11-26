@@ -7,8 +7,8 @@ from Database.db_conn import get_session
 from API.schemas.groups import *
 from sqlalchemy.exc import IntegrityError
 
-'''EMPLOYEE'''
 
+'''EMPLOYEE'''
 async def check_now_specialization(employee_id: int, session: AsyncSession = Depends(get_session)):
     query = text('''SELECT specialization FROM v_employee_specialization WHERE employee_id = :employee_id''')
     ans = await session.execute(query, {'employee_id': employee_id})

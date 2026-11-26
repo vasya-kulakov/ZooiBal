@@ -1,10 +1,6 @@
 from pydantic import Field, BaseModel
 from datetime import datetime
-
-
 from enum import Enum
-class EmployeeSpecializationCreateResponse(BaseModel):
-    employee_id: int = Field(..., example=1, description="ID of the employee to specialize in")
 
 
 class EmployeeCreate(BaseModel):

@@ -4,10 +4,29 @@ from .visitors import router as visitors_router
 from .groups import router as groups_router
 from .visits import router as visits_router
 from .department_visit import router as department_visit_router
+from .department import router as department_router
+from .building import router as building_router
+
 v1_router = APIRouter(prefix="/api/v1")
 
-v1_router.include_router(EmployeeRouter)
-v1_router.include_router(visitors_router)
-v1_router.include_router(groups_router)
-v1_router.include_router(visits_router)
-v1_router.include_router(department_visit_router)
+
+company_router = APIRouter(tags=['Компания и информация о ней'])
+company_router.include_router(building_router)
+company_router.include_router(department_router)
+company_router.include_router(EmployeeRouter)
+
+about_visitors = APIRouter(tags=['О посетителях'])
+about_visitors.include_router(visitors_router)
+about_visitors.include_router(groups_router)
+about_visitors.include_router(visits_router)
+
+
+process_router = APIRouter(tags=['Процессы бизнеса'])
+process_router.include_router(department_visit_router)
+
+
+v1_router.include_router(company_router)
+v1_router.include_router(about_visitors)
+v1_router.include_router(process_router)
+
+

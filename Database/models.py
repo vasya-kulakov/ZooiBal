@@ -150,6 +150,22 @@ class Tariff(Base):
     zoo_receipt: Mapped[list['ZooReceipt']] = relationship('ZooReceipt', back_populates='tariff')
 
 
+
+t_v_department_employees = Table(
+    'v_department_employees', Base.metadata,
+    Column('department_id', Integer),
+    Column('name', String(150)),
+    Column('department_type', Enum(DepartmentType, values_callable=lambda cls: [member.value for member in cls], name='department_type')),
+    Column('assigned_from', Date),
+    Column('employee_id', Integer),
+    Column('first_name', String(100)),
+    Column('last_name', String(100)),
+    Column('middle_name', String(100)),
+    Column('phone', String(30)),
+    Column('email', String(255)),
+    Column('hire_date', Date),
+)
+
 t_v_accrual_remittances = Table(
     'v_accrual_remittances', Base.metadata,
     Column('accrual_id', Integer),
