@@ -6,9 +6,9 @@ from .visits import router as visits_router
 from .department_visit import router as department_visit_router
 from .department import router as department_router
 from .building import router as building_router
+from .animals import router as animals_router
 
 v1_router = APIRouter(prefix="/api/v1")
-
 
 company_router = APIRouter(tags=['Компания и информация о ней'])
 company_router.include_router(building_router)
@@ -23,7 +23,7 @@ about_visitors.include_router(visits_router)
 
 process_router = APIRouter(tags=['Процессы бизнеса'])
 process_router.include_router(department_visit_router)
-
+process_router.include_router(animals_router)
 
 v1_router.include_router(company_router)
 v1_router.include_router(about_visitors)

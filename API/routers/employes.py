@@ -128,3 +128,14 @@ async def change_specialization(
     return await employee_by_id(employee_id, session)
 
     
+@router.get('/by_specialization/{specialization}', status_code=200)
+async def get_employees_by_specialization(specialization: SpecializationList, session: SessionDep):
+    """Получение сотрудников по специализации"""
+    table_name = specialization.value
+    query = text(f"""
+        SELECT e.employee_id, e.first_name, e.last_name, e.middle_name, e.hire_date, e.salary
+        FROM employee e
+        JOIN {table_name} s ON e.employee_id = s.employee_id
+    """)
+    result = await session.execute(query)
+    return result.mappings().all()

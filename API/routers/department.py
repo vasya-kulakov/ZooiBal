@@ -111,3 +111,15 @@ async def update_department_chief(chief_update: DepartmentChiefUpdate, session: 
         await session.execute(update_query, {"employee_id": chief_update.employee_id, "department_id": chief_update.department_id})
     await session.commit()
     return await show_department_chief(chief_update.department_id, session)
+
+
+@router.get('/by_department_type/{department_type}', status_code=200)
+async def show_animals_by_department_type(department_type: type_of_department, session: AsyncSession = Depends(get_session)):
+    query = text("""
+    SELECT * FROM animal a
+    JOIN department d ON a.department_id = d.department_id
+    WHERE d.department_type = :department_type
+    """)
+    params = {"department_type": department_type.value}
+    result = await session.execute(query, params)
+    return result.mappings().all()
