@@ -9,7 +9,7 @@ from .depends import (
     )
 from .transform_ids import transform_party_id_to_session_id
 
-router = APIRouter()
+router = APIRouter(tags=["Посещения"])
 
 
 @router.get('/movements', status_code=200, response_model=List[DepartmentVisitResponse])

@@ -4,7 +4,7 @@ from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 from Database.db_conn import get_session
 
-router = APIRouter()
+router = APIRouter(tags=['Сотрудники'])
 
 SessionDep = Annotated[AsyncSession, Depends(get_session)]
 

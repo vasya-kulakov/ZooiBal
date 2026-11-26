@@ -11,7 +11,7 @@ from .depends import (validation_check_not_start_group,
                       to_delete_member_in_group,
                       block_group_to_change,
                       exist_group)
-router = APIRouter()
+router = APIRouter(tags=["Группы"])
 
 
 @router.get('/groups', response_model=List[VisitGroupResponse], status_code=200)

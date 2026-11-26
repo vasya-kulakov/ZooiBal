@@ -6,7 +6,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from Database.db_conn import get_session
 from API.schemas.visitors import *
 
-router = APIRouter()
+router = APIRouter(tags=["Посетители"])
 
 @router.get("/visitors", response_model=List[VisitorResponse], status_code=200)
 async def get_visitors(

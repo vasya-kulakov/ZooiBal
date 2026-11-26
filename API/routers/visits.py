@@ -8,7 +8,7 @@ from Database.db_conn import get_session
 from .depends import validation_check_exist as vce, validation_check_exist_session as vces
 
 
-router = APIRouter()
+router = APIRouter(tags=["Сессии визита"])
 
 
 @router.get('/visits', status_code=201, response_model=List[VisitSessionResponse])
