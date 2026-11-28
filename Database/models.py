@@ -258,7 +258,15 @@ t_v_department_visits = Table(
     Column('duration_minutes', Integer)
 )
 
-
+t_v_catalog_itemservice = Table(
+    'v_catalog_itemservice', Base.metadata,
+    Column('catalog_item_id', Integer),
+    Column('item_type', Enum(CatalogItemType, values_callable=lambda cls: [member.value for member in cls], name='catalog_item_type')),
+    Column('name', String(150)),
+    Column('description', Text),
+    Column('duration_minutes', Integer),
+    Column('is_active', Boolean)
+)
 t_v_establishment_catalog = Table(
     'v_establishment_catalog', Base.metadata,
     Column('establishment_id', Integer),

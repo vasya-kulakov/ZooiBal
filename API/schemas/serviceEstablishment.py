@@ -14,6 +14,7 @@ class ServiceEstablishmentUpdate(BaseModel):
     name: str | None = Field(None, description="Name of the service establishment")
     address: str | None = Field(None, description="Address of the service establishment")
     phone: str | None = Field(None, description="Phone number of the service establishment")
+    is_active: str | None = Field(None, description='Есть или нет')
 
 class ServiceEstablishmentResponse(BaseModel):
     establishment_id: int = Field(..., description="ID of the service establishment")
@@ -27,15 +28,14 @@ class ServiceEstablishmentResponse(BaseModel):
 class EstablishmentCatalogCreate(BaseModel):
     establishment_id: int = Field(..., description='ID est to create a position')
     catalog_item_id: int = Field(..., description='ID item')
-    unit_price: int = Field(..., default=0.00, description='price')
-    is_available: bool = Field(..., default=True)
+    unit_price: int = Field(..., description='price')
 
 
 class EstablishmentCatalogUpdate(BaseModel):
-    establishment_id: int = Field(..., description='ID est to create a position')
-    catalog_item_id: int = Field(..., description='ID item')
-    unit_price: int = Field(..., default=0.00, description='price')
-    is_available: bool = Field(..., default=True)
+    establishment_id: int | None = Field(description='ID est to create a position')
+    catalog_item_id: int | None = Field(description='ID item')
+    unit_price: int | None = Field(description='price')
+    is_available: bool | None= Field()
 
 class EnumItemType(Enum):
     product = 'product'
@@ -71,8 +71,8 @@ class CatalogItemCreate(BaseModel):
 class CatalogItemResponse(BaseModel):
     catalog_item_id: int
     item_type: EnumItemType
-    name: int
-    description: str 
+    name: str
+    description: str | None
     duration_minutes: int | None
     is_active: bool 
 
