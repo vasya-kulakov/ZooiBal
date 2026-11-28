@@ -17,7 +17,7 @@ async def show_buildings(session: AsyncSession = Depends(get_session)):
 
 @router.get('/{building_id}', status_code=200, response_model=BuildingDepartmentResponse)
 async def show_building(building_id: int, session: AsyncSession = Depends(get_session)):
-    query = text("SELECT * FROM building WHERE id = :building_id")
+    query = text("SELECT * FROM building WHERE building_id = :building_id")
     result = await session.execute(query, {"building_id": building_id})
     building = result.mappings().first()
     if not building:
