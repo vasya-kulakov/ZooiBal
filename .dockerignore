@@ -1,0 +1,14 @@
+.git
+.gitignore
+.env
+.env.*
+**/__pycache__/
+**/*.py[cod]
+.venv/
+venv/
+API/.pytest_cache/
+Database/backup.dump
+Frontend/node_modules/
+Frontend/dist/
+Frontend/.env
+Frontend/.env.*

@@ -3,7 +3,9 @@ import type { JsonSchema, OpenApiDocument } from "../api/types";
 import { resolveSchema } from "../api/openapi";
 
 export type FormValue = string | boolean | RawNumber | RawJson | FormObject | undefined;
-export type FormObject = Record<string, FormValue>;
+export interface FormObject {
+  [key: string]: FormValue;
+}
 interface RawNumber {
   __openapiRawNumber: string;
 }

@@ -2,6 +2,15 @@ from pydantic import Field, BaseModel
 from datetime import datetime
 from enum import Enum
 
+class SpecializationList(Enum):
+    housekeeping_employee = "housekeeping_employee"
+    accountant_employee	= "accountant_employee"
+    programmer_employee	= "programmer_employee"
+    keeper_employee	= 'keeper_employee'
+    analyst_employee = "analyst_employee"
+    veterinarian_employee = 'veterinarian_employee'
+    controller_employee	= "controller_employee"
+    administration_employee = "administration_employee"
 
 class EmployeeCreate(BaseModel):
     first_name: str = Field(..., example="John")
@@ -35,12 +44,3 @@ class EmployeeResponse(BaseModel):
     specialization: SpecializationList = Field(..., example="programmer_employee", description="Specialization of the employee")
 
 
-class SpecializationList(Enum):
-    housekeeping_employee = "housekeeping_employee"
-    accountant_employee	= "accountant_employee"
-    programmer_employee	= "programmer_employee"
-    keeper_employee	= 'keeper_employee'
-    analyst_employee = "analyst_employee"
-    veterinarian_employee = 'veterinarian_employee'
-    controller_employee	= "controller_employee"
-    administration_employee = "administration_employee"
