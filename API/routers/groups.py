@@ -191,6 +191,7 @@ async def add_member_group(
     '/groups/{party_id}/members/{visitor_party_id}',
     status_code=204,
     dependencies=[
+    Depends(block_group_to_change),
     Depends(validation_check_exist_party_id),
     Depends(validation_check_not_start_group),
     Depends(to_delete_member_in_group)

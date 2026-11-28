@@ -5,7 +5,11 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from typing import List
 from API.schemas.visits import VisitSessionCreate, VisitSessionResponse, VisitSessionGet
 from Database.db_conn import get_session
-from .depends import validation_check_exist as vce, validation_check_exist_session as vces
+from .depends import (
+    block_group_to_change,
+    validation_check_exist as vce,
+    validation_check_exist_session as vces,
+)
 
 
 router = APIRouter(tags=["Сессии визита"])
@@ -37,7 +41,7 @@ async def visit_by_party_id(party_id, session: AsyncSession = Depends(get_sessio
 
 
 @router.post('/visits', status_code=201, response_model=VisitSessionResponse,
-            dependencies=[Depends(vce)])
+            dependencies=[Depends(vce), Depends(block_group_to_change)])
 async def visit_create_id(party_id, session: AsyncSession = Depends(get_session)):
     '''Создание сессии'''
     query = text(
