@@ -351,6 +351,6 @@ async def _execute_and_commit_zoo_receipt(
             )
             raise HTTPException(
                 status_code=409,
-                detail=f"Для этого посещения чек уже создан или такая скидка уже добавлена. {diag}, {orig}",
+                detail=f"Конфликт уникальности ({constraint}): {orig}"
             ) from exc
         raise
