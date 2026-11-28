@@ -107,7 +107,7 @@ async def update_visitor(
     update_data["party_id"] = party_id
 
     query = text(f"""
-        UPDATE group
+        UPDATE visitor
         SET {set_clause}
         WHERE party_id = :party_id
         RETURNING party_id, name, birth_date, phone, email;
