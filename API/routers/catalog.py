@@ -27,14 +27,52 @@ async def get_catalog_by_id(catalog_item_id: int, session: AsyncSession = Depend
     return to_send
 
 
-@router.post('/', status_code=201, response_model=CatalogItemResponse)
-async def create_new_position_catalog(new: CatalogItemCreate, session: AsyncSession = Depends(get_session)):
-    data = new.model_dump()
+@router.post("/", status_code=201, response_model=CatalogItemResponse)
+async def create_new_position_catalog(
+    new: CatalogItemCreate, session: AsyncSession = Depends(get_session)
+):
+  try:
+    query = text("""
+            INSERT INTO catalog_item(name, item_type)
+            VALUES(:name, :item_type)
+            RETURNING catalog_item_id;
+        """)
+    result = await session.execute(
+        query, {"name": new.name, "item_type": new.item_type.value}
+    )
+    catalog_item_id = result.scalar_one()
 
-    query = text('''
-    INSERT INTO 
-    
-    
-    
-    ''')
+    if new.item_type.value == "service":
+      query_add_service = text("""
+                INSERT INTO offered_service(catalog_item_id, description, duration_minutes)
+                VALUES(:catalog_item_id, :description, :duration_minutes);
+            """)
+      await session.execute(
+          query_add_service,
+          {
+              "catalog_item_id": catalog_item_id,
+              "description": new.description,
+              "duration_minutes": new.duration_minutes,
+          },
+      )
+    elif new.item_type.value == "product":
+      query_add_product = text("""
+                INSERT INTO product(catalog_item_id, description)
+                VALUES(:cid, :description);
+            """)
+      await session.execute(
+          query_add_product,
+          {"cid": catalog_item_id, "description": new.description},
+      )
+    else:
+      raise HTTPException(status_code=400, detail="Unsupported item type")
+
+    await session.commit()
+  except Exception:
+    await session.rollback()
+    raise
+
+  return await get_catalog_by_id(catalog_item_id, session)
+
+
 

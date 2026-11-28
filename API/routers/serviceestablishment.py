@@ -4,9 +4,11 @@ from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 from Database.db_conn import get_session
 from API.schemas.serviceEstablishment import *
-
+from .serviceestcatalog import router as ser_router
 
 router = APIRouter(tags=['Набор услуг и товаров предприятия'], prefix='/service-establishment')
+
+router.include_router(ser_router)
 
 
 @router.get('/', status_code=200, response_model=List[ServiceEstablishmentResponse])
@@ -59,5 +61,6 @@ async def change_smthg_in_service(establishment_id: int, new_info: ServiceEstabl
     ans = await session.execute(query, {'establishment_id': establishment_id, **new_info.model_dump()})
     await session.commit()
     return ans.mappings().first()
+
 
 

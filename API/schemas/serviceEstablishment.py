@@ -29,44 +29,34 @@ class EstablishmentCatalogCreate(BaseModel):
     establishment_id: int = Field(..., description='ID est to create a position')
     catalog_item_id: int = Field(..., description='ID item')
     unit_price: int = Field(..., description='price')
+    is_available: bool | None = Field(True, description='Доступно ли')
 
 
 class EstablishmentCatalogUpdate(BaseModel):
-    establishment_id: int | None = Field(description='ID est to create a position')
-    catalog_item_id: int | None = Field(description='ID item')
-    unit_price: int | None = Field(description='price')
-    is_available: bool | None= Field()
+    unit_price: int | None = Field(None, description='price')
+    is_available: bool | None = Field(None)
 
 class EnumItemType(Enum):
     product = 'product'
     service = 'service'
 
 class EstablishmentCatalogResponse(BaseModel):
-    establishment_id: int
-    establishment_name: str
-    establishment_address: str | None
-    phone: str | None
-    establishment_is_active: bool
-    department_id: int
-    department_name: str
-    building_name: str
     catalog_item_id: int
     item_name: str
     item_type: EnumItemType
     item_is_active: bool
     unit_price: float
     is_available: bool
-    product_description: str | None 
-    service_description: str | None 
-    duration_minutes: str | None
+    description: str | None
+    duration_minutes: int | None
 
 
 
 class CatalogItemCreate(BaseModel):
     name: str = Field(..., description='Name')
     item_type: EnumItemType
-    decription: str = Field(..., description='Описание предмета')
-    duration_minutes: int | None = Field(..., description='Длительность услуги (если это услуга)')
+    description: str = Field(..., description='Описание предмета')
+    duration_minutes: int | None = Field(None, description='Длительность услуги (если это услуга)')
 
 class CatalogItemResponse(BaseModel):
     catalog_item_id: int
