@@ -58,7 +58,7 @@
 | Веб-сервер | Nginx |
 
 ## База данных
-<img width="1137" height="641" alt="image" src="https://github.com/user-attachments/assets/81b14df4-6f1e-42dc-a90c-d3b8628b78b8" />
+# ER-диаграмма прикреплена и называется ERDB2.pdf. Сделана с помощью dbdiagram.io
 
 База данных является центральной частью проекта.
 
